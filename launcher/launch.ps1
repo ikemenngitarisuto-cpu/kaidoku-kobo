@@ -86,17 +86,61 @@ try {
         $dir = $LinkDir
         if (-not $dir) { $dir = [Environment]::GetFolderPath('Desktop') }
         $lnk = Join-Path $dir '解読工房.lnk'
-        $tmpLnk = Join-Path $dir ('kaidoku-' + [guid]::NewGuid().ToString('N') + '.lnk')
-        $shell = New-Object -ComObject WScript.Shell
-        $sc = $shell.CreateShortcut($tmpLnk)
-        $sc.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-        $sc.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $self + '"'
-        $sc.WorkingDirectory = $root
-        $sc.IconLocation = $ico + ',0'
-        $sc.WindowStyle = 7
-        $sc.Description = '解読工房'
-        $sc.Save()
-        Move-Item -LiteralPath $tmpLnk -Destination $lnk -Force
+        $target = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        $arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $self + '"'
+        Add-Type -TypeDefinition '
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+[ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")]
+public interface IShellLinkW {
+  int GetPath([MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszFile, int cch, out IntPtr ppidl, uint fFlags);
+  int GetIDList(out IntPtr ppidl);
+  int SetIDList(IntPtr pidl);
+  int GetDescription([MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszName, int cch);
+  int SetDescription(string pszName);
+  int GetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszDir, int cch);
+  int SetWorkingDirectory(string pszDir);
+  int GetArguments([MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszArgs, int cch);
+  int SetArguments(string pszArgs);
+  int GetHotkey(out short pWHotkey);
+  int SetHotkey(short wHotkey);
+  int GetShowCmd(out int piShowCmd);
+  int SetShowCmd(int iShowCmd);
+  int GetIconLocation([MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszIconPath, int cch, out int piIcon);
+  int SetIconLocation(string pszIconPath, int iIcon);
+  int SetRelativePath(string pszPathRel, uint dwReserved);
+  int Resolve(IntPtr hwnd, uint fFlags);
+  int SetPath(string pszFile);
+}
+[ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("0000010b-0000-0000-C000-000000000046")]
+public interface IPersistFileW {
+  int GetClassID(out Guid pClassID);
+  int IsDirty();
+  int Load(string pszFileName, uint dwMode);
+  int Save(string pszFileName, bool fRemember);
+  int SaveCompleted(string pszFileName, IntPtr pStg);
+  int GetCurFile(out string ppszFileName);
+}
+public static class LnkWrite {
+  private static object _keep;
+  public static void Create(string lnkPath, string target, string arguments, string workDir, string iconPath, int showCmd, string description) {
+    var t = Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046"));
+    object obj = Activator.CreateInstance(t);
+    _keep = obj;
+    var link = (IShellLinkW)obj;
+    link.SetPath(target);
+    link.SetArguments(arguments);
+    link.SetWorkingDirectory(workDir);
+    link.SetIconLocation(iconPath, 0);
+    link.SetShowCmd(showCmd);
+    link.SetDescription(description);
+    var pf = (IPersistFileW)obj;
+    pf.Save(lnkPath, true);
+  }
+}
+'
+        [LnkWrite]::Create($lnk, $target, $arguments, $root, $ico, 7, '解読工房')
         Say ("ショートカットを作りました。" + "`n" + $lnk)
         exit 0
     }
