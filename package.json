@@ -1,0 +1,17 @@
+{
+  "name": "kaidoku-kobo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "解読工房（単体HTML）のテスト。実行方法は README.md を参照。",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/parse.test.mjs && playwright test --config tests/playwright.config.mjs",
+    "test:parse": "node --test tests/parse.test.mjs",
+    "test:ui": "playwright test --config tests/playwright.config.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}
