@@ -237,13 +237,67 @@ function runShortcut(copy, linkDir) {
   return runLaunch(copy.launch, ['-Shortcut', '-LinkDir', linkDir, '-PrintUrl']);
 }
 
+function readUtf16Z(buf, start) {
+  let end = start;
+  while (buf.readUInt16LE(end) !== 0) end += 2;
+  return buf.subarray(start, end).toString('utf16le');
+}
+
+// .lnk は COM で読むと英語ロケール環境で項目が空になることがあるため、バイナリを直接解析する。
+function parseLnk(buf) {
+  assert.equal(buf.readUInt32LE(0), 0x4C, 'lnk の署名が違います');
+  const flags = buf.readUInt32LE(20);
+  const iconIdx = buf.readInt32LE(56);
+  const showCmd = buf.readUInt32LE(60);
+  let off = 76;
+  if (flags & 0x1) { const sz = buf.readUInt16LE(off); off += 2 + sz; }
+  let targetPath = '';
+  if (flags & 0x2) {
+    const start = off;
+    const total = buf.readUInt32LE(off);
+    const headerSize = buf.readUInt32LE(off + 4);
+    if (headerSize >= 0x24) {
+      const lbpOffU = buf.readUInt32LE(off + 28);
+      if (lbpOffU) targetPath = readUtf16Z(buf, start + lbpOffU);
+    }
+    if (!targetPath) {
+      const lbpOffA = buf.readUInt32LE(off + 16);
+      if (lbpOffA) targetPath = buf.subarray(start + lbpOffA, buf.indexOf(0, start + lbpOffA)).toString('latin1');
+    }
+    off += total;
+  }
+  const isUnicode = !!(flags & 0x80);
+  const readStr = () => {
+    const count = buf.readUInt16LE(off); off += 2;
+    if (isUnicode) {
+      const s = buf.subarray(off, off + count * 2).toString('utf16le'); off += count * 2; return s;
+    }
+    const s = buf.subarray(off, off + count).toString('latin1'); off += count; return s;
+  };
+  let description = ''; let workingDir = ''; let args = ''; let iconLoc = '';
+  if (flags & 0x4) description = readStr();
+  if (flags & 0x8) readStr();
+  if (flags & 0x10) workingDir = readStr();
+  if (flags & 0x20) args = readStr();
+  if (flags & 0x40) iconLoc = readStr();
+  return {
+    TargetPath: targetPath, Arguments: args, WorkingDirectory: workingDir,
+    IconLocation: `${iconLoc},${iconIdx}`, WindowStyle: showCmd, Description: description,
+  };
+}
+
 function readShortcutDump(lnk) {
-  const script = '$sh = New-Object -ComObject WScript.Shell; $sc = $sh.CreateShortcut($env:TEST_LNK_PATH); '
+  const scrcomScript = '$sh = New-Object -ComObject WScript.Shell; $sc = $sh.CreateShortcut($env:TEST_LNK_PATH); '
     + '$o = [pscustomobject]@{TargetPath=$sc.TargetPath; Arguments=$sc.Arguments; WorkingDirectory=$sc.WorkingDirectory; '
     + 'IconLocation=$sc.IconLocation; WindowStyle=$sc.WindowStyle; Description=$sc.Description}; $o | ConvertTo-Json -Compress';
-  const r = runPsCommand(script, { TEST_LNK_PATH: lnk });
-  assert.equal(r.status, 0, `ショートカット読み取り失敗: ${decodeStdout(r.stderr ?? Buffer.alloc(0))}`);
-  return JSON.parse(decodeStdout(r.stdout));
+  const r1 = runPsCommand(scrcomScript, { TEST_LNK_PATH: lnk });
+  assert.equal(r1.status, 0, `ショートカット読み取り失敗: ${decodeStdout(r1.stderr ?? Buffer.alloc(0))}`);
+  const scrcomDump = JSON.parse(decodeStdout(r1.stdout));
+  console.log(`T46 scrcom読み取り: ${JSON.stringify(scrcomDump)}`);
+
+  const dump = parseLnk(fs.readFileSync(lnk));
+  console.log(`T46 バイナリ読み取り: ${JSON.stringify(dump)}`);
+  return dump;
 }
 
 test('T46 -Shortcut -LinkDir で 解読工房.lnk ができ、中身が仕様どおり', () => {
