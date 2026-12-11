@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>解読工房</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARkUlEQVR4nNVba3BdxZH+embOOffch96WLBkbGysWyDaO8QPsABFhA5RDhYVEIoBTySZxqM1jIQnZSrKkZJFKtnZrlyxkwy5QFUIoHpYqEBbYJSR+ALbBCbYxtrElG8fBb711r+7jPGZ6f1xJyMa2LFtSnK/qqG5dnXNu9zfdPd0z04RRgBmElnqBSbW0ue0IjebZ8caCWZWMjncZ9S2GCDymL29urpfcXC/H9KXjCG6ul81nKK867YsYBDQSUZMGgHeevL3Yjep5tpCzGFzBBucFKSRh2FC7Zr2nNyO2UcPTnQDAjY0CK1cyEZ3SIk5pxs3N9bKhoUUDQGvLrVfFo9ZXo7b4ZMyVFUoJaD32ipwLpCSE2iCdDTuzvlmd8YJHq29etRo4XpcTcVICuLleUkOLfvtXN5eXFLv/XpKwl1tKYNOuXmzY3mtaD6RNVzKA4dMwOIEgAooTFmZNiYqlc4vEktoiAEBXn//rnv7wW3NvW3VgUKcPPXviF4M3bn+mYVF5kd1cXhyZ/sKGY+bhFw7xW20pkclpIiIIMf6KjQbGAMwM1xH80eqEWfGpKvrM1ZNFZ593tDPpfa62oeXVk5FwHAHMjYKoyexqrl9QWhhZ41ii4L7H3wsfe/moMsyIRySEyD8ytmH23DGoiGFGOqfBDNx+bUV4399VK4BzXUnv+prPNr92ojsMEdDYCLESjWhd0FZSIMSWWFRN/dpPd4XPru9QZQUWiAjanG9qnxxyYJA6+wJct7BYP3pPrdSaO4Msz7/glicPYWUjUVOTAYAhQ549u56oqcnIwDxYOcmdet/j74XPru9QFUU2DOOvRnkgL6s2jPJiC6+81S3v/cXecFKxU+aTfpgIjJUf3CuAD6Lku831SypL3dte3HhMP/byUVVWYCPQfz2Kn4ggZJQV2nhmTbtateaInloeXdbWcut1RE1mMK8RAFA/8EDUVt+wlMDDLxxiwww6+RwB5vG/xgqMvEs8+tIh9kLDjiXvAoCWgf8TM4gI/FZzfeHUhL2v9WC2pH7ldrYU0YlyMBtIqUBCAmMo5PHIs651CGYDOvkojAqCCBlP8xPfn02LL05k9renqxd+/rkjjY2NQqGlXgAt2jF0WXHCKdmw/YjJ5LQoTljQw5RkZkRjhXBjhWMi1EgwRiPV14nA987594gAPzC0fkePvn5xWbQzGSwG8Hxd3TohMKmdAMCxRY2liFsPps2Jv8fMsCwHsUQJaAwTAKK8eQ5G7eGQykK8oHTMyBaC0HYgwwBgSXEJACTaakhsbqshAFBARahBXX0BhDixnGJIZQ18HBvTF4IQhIzelI++dAAAx8UcNgZCSIgxcDfmPNHdyQB+wJACFUC+ghwqhmiA6nFz7WEQREhnQ1SWurj8yqnozwRYv+0YwtDAUmLcZBh67zCzOm01OB4QgpDJhlh4SRl++u3LUVHiAgRs3HYMd9+/CdlcCClpQgYCGJYITRSYGUoRvrt8DipKXXQnPfT0eVi6sArLb5iJ/mwIMQFBdhATagFEQBgySgocVE2KoT8dwJIChhk6F6LmwsKTxJ/xxYRaADOgFKGzz8Ofj6QQj9sItckHKVdhx3s9YGYIypM1eI0nJtwFCARjGP/yq+3YfyiFooSNwriFtesP4Jnf7UM0opDzGZ7P8AJGEObtQQoaqkTHEhMeBA0zoo7Cjn09uO0Ha7CwtgzdyQCvb+uAkoTShERBVCBiE7Q2OBRa6OrVSGYDSEGIuxJiDCvTCScAADQz4q5CMhNi1eoDmFqmcEddAos/4uDC8jwBlsq7TMYrwbFuH+/s68eard14c1cSfqBREFUwzOc8W/xFCFACSGUNCqIC328oxY2LoihNEELNMEwQRCDKFzKuI1FaYGHezDhuv7YCb+9N4b9fOITfb+lBPCIhBXAuxjDhBEgB9GUM5l/k4HufLUR1pYVU1iDQBMeSSKZDdPZ5nM6FrCShMGZRWaFNRAQv0Lj0ojge/c4leGr1UfzzU3+GHzJsS8CcJQsTSsCg8p+41EXT7UUgAlLZvDtsbu3R/7PxqP/mzp7wSJfHOU+zEIRETFHNBXH5NwsnWcuuqLAmFTnU2x/gC9dXYkali2882IqsZ2ArOitLmDACpMgre/msCH60vBh+YODYCtlswI2P7c7++tXDQTan2XEk2SrvBoaB7r6A13Z0Ba+81RE88sJ+cc/nqt1brq6yOnoDXDm3CA98fRbuvH/30Ar1aDmYkGmQCPBDRnmRxL23FkJrRsRW+NORfrPsng2px36zz9OhZtchgtHwvBCZXMDZXAA/CCEFU9Qheu9Qv/nKjzf3N/1yd7YwptDZ5+Oa+cW4+7PTkMqEZzVNTogFCAKyPuOem+OoLJbI+MDR7qxZ/qMt/U40jisXl1h+OLIBS5HPIR54em9OCqIffqEm0tkX4Is3VGL1lm5sbkshFpEwo5gaxp0AQUDGY8yZZuOT810kswYJ18LdD27LfKXhY873Vlzp9PZmIeXIo6c1I55w8B+Pb/C++5P/zSyuLVHXXlamAMaXl1Xhrdbdo/aDMXeBExcwBs3/+stcRCxCLKLw2z+2h2v/0B5MmRQlSAHHViNetq3g2BLKVojYioQk/HTV3lwmp5H1DJbOLkTt9BiynsZoPGFMLYCIoP0QwvpgzzQ0QEFUYEG1DT9kKAk8/buDnuPa9I/3/zb7y+ff9gWdftAIgDH5RVqtGe+0HdUlpVGxdU9fuH57V3DdonJLErB0dhHeea8fUefMF1HGjAASBO2FKJhRgvThJFgbCEHIBozqyRYmFysIEni/Pctb2nrDWMyiTDLLr21sC0ECgDnJWwXAJr8kF40MfRtzLRKCYAywbmtneMPiCksbg3kz4/m1hFHIPSYEDCrvlsexuOk6/On5nWh7civcYhdhVmNysUTEApQk7D+S1j39IUdgMOPaufac+iW2DkIQ6PiNOh5YO4hY2P/au+GuVW940lFgZhjDYANYirD7/X6d9TQsizClzIHryFElRWNCADMDRJh95xWQjsLMz1yK9OEkjr6+D1A2ClwBKQgkCF19vgkNYNhgdv0V9qybFqtcbxpCfjgcGTawXAcF08rkrmc3eVqbIZIYDKWIelI+Z30NSynEXQnHFvB8AzmCW40ZASQF/L4capbPR9m8Kni9WUhbYvadV8Dr6Efy7XaQin5A1gBh0pH0h5/9Npfc126Zgd2nD61GG4Z0FA5sbA0pMCD7FKM78BVh9Nv150QASULQ72HSgimYcfMcBCkPQgmY0EA6CvPuvgod330ZvT0+DAAyjJICW0gClG3hyM73w72b3g1GFFtJSNehqAA5QoCRX1fQIbgwZpHrCICA/pyG5xuMFFTHhgAiGF/DKXYxe8XlgMlvaRHlTV3nQkTK41jw7SvR/ovXkMsZOA5hRmVUlBRYlMoFmFJaKK5dNM/ivEanBBuGZPDaPx8ID/an2JEyP71qg5qpcek6CsYYHOnykfU04lF1xnHgrAkgAkJfY+43FiFaWYAg5YGGJTMkCX7Kw+SPVgK3LMSRzjZMqxKYVhEV86sL1UtvHvafurkucePcOQrZHE47eTMDjoO1u9v0suZnUxEph2Lmx+eXKWaGFIR39qUQaB6VG5wVASQF/GQO05ddjKqrZsBPHq/88PtMv4fEkotw7HAG0zOHoBJR1F8zxX5p42H/jUOHw9rSUpEJwtPqb5gRsyysP3AoIOSX1tPZELXT4/LqS0utrK9BADbs6INjiVFtro6aABKEMOujsLoMs+64DEEmAJ1GeiZAaI2dJRdgQe4ocpkAN1xRbl13+WT7J2s2ZZ/YvtPXegSJKW8EfZ7HUaUIYGQ9zXfVz4wkYvmpccOOPuz4U3qcawECTGgglMTsFYshbIkwG+RH/2R5DPLByEaI91UCu9xyzE0dhrFc/OSrtW7bgbQ+2uOZRFRSeAbnEOK2RSSAY50e//0t052brqy0UukAtiXw4LMHRpUCD2JUtUA+1dW45EuLUDavCmCGFbOhIhaUe+pLuhaciMRrlTXIFSQQ5AJcWBkTv/zB/FhVaUT0JEO2pICtBJQQQxum+UvAkgKOkvBCg2PdHn/5xmlO4xcvdlOZEBFH4tVtvdCGERrOJ5WjwBlbAAlAeyGKZpWhYEYJ2jcfHNXOrQCjUyj8KlOKr8YODvhwgXzux4vi9z3emn3pjfYg1IyII8iWAkLkzd4Yg7Rv2AsMppRFROMXatzPXz/VzuQ0IpbAnoMZXDDJwaofzsWK+3dh3dYelBRYOBOLGhUBbABhSaQP9mHTvS9jIPk7YzAACeDNkNC5KIp/qi+EH2iUFDji4e98NLZ+e3f4m/WH/bd29+pjPb7JBfn5POEqmjszKq+9bJJ101WV9rRyl/rSAVxHYP/RLFxHYEqZA20YD91Vg68/0Iq1oyDhzAngfBpqtAFJMeqMa7BMTyjGi5vS6EqG+N5nijClVCKVDbFkTom6al6p6k76aO/xTH8mvyhanLBFRYlDriORyWl4vkYiqrBxRy+KExamT3bh+QMFkyXw81GScEYeQyQQ+DkEvjdwREac9cUkUZRQ+MOeEHc+1I3mDTkwJCwJhKFB3FWoviAmLptVJOfOLJRVkyIkBKCNQcQR2H8sh6/82y5s3pPC4osLkM6GIBo4bxDkK9Cf31WDa+YXozsZQI2w0HLGFmCMQbKnHRE3DiHP7dDC4MGlYx2Mpid68MQrCnVzI7j84jhmVLpIROXQpqkXGHT0Bti5P43VW7rx+vZeJNMam9tSqK6K4tNLy9A1oOggCSdaQlmRfe4EEBGYDTL9vWet+HAw8smfJKBtP2NbGyNiC5QWWCgtsBCNSGjNSGZCdPQG6E2HIAAxV6I4oeD5Bt/5rz0QBNy45PQkvLqtF459cmMfIoA5f6R8pMA2VmeEBn+GAURsguvkM76+dIiuZABjMGTaliQUxfKiasMINcNShNAA33poD4DTk/DNn7XhxTc6odSwWnqQgAWzKhkAQuYOKfOnro0ZXT59rjDMQ+WbknmFB8Mm5wX+0Gao4fwWG0AjkvDQXTVIpUMAgGMLaM0dALC57QgpdLzLAJALdFuoGbMuiIqJOp5yMnzAxchCnCkJriPx4Ddr8PZ7Scp6GhBoBYDUrFYWqG8xANCf4i29Kb936Zwi4TqSR5NP/yUxSIKUeRJefKMTpcOmPyEIWd+gMCb5+oVlsqs3l7MdsQkA1q2rM4IIzM31cumKlu5sVv9+SW0Rz6+O63ROn/T83vmIEUkgIDQwIGIQvT512ZMHmRtFU1OTOS6ipQP8JwBa8amqDx2TPd9xKhIGYwcBbCtBAD+Uf+JdAgYSIWpo0c3N9bK24elXD3Vkn7/l45Pl7Z+oCDv7fFjqr8MKgGEkiDwJL/+xC4UxhVCzLohZqjuZWz81F76QbwzJN00MWUD9zlpmBgUSX2vvzrXf96Vqdd3CEt3eE4zb+ZzxgGHAtgiWInzpX3fhqdVHdUnCEpmcTpLhL1JDix7eL3CcVoN9A60tt15VWmi/wozIvb/YGz6zpl1JQYhFxFAFyEN/zg8M5i/5YzUaoWbc9LGy8Ad3zFBlhZbp7fdvrL5l1f+d2Dd0yqapXS231pXG7VWlRXb5qjVH9CMvHcL2fWnhB4bEKQ44/yVhBrpELCW49sKo+fKyKtzxySrZnwl7O3r85TUNz7w0YtPUIAZv3Pr0TdPLE4kHyorsT/uhwevberB+R49uO5Dh7mQ4po0N5wIioChh4SNTXPrYnGJ59bxixF2F9h7vlb609w+XNLS0rm38uLqm6dXwQ8+e6qXDu6v2Pnfbspgj73QdUZeIWgUA4AeMEVazJxS2yh+sSmaCdNbTr6d9/Uj13z7zHPDBgJ7sudPK39jYKFYCGOyw2tpcP6XQthcI4oulQIU+T1pnBdgwiXZj0Jr2/c1zGlreBwZaf4d1iJ01uLleMjeeZ62SpwY3NoozbfYelQU3NjaKurp1og51ZyXYeGMd1qFuXZ0ZzYj/P9bksaC3XdjQAAAAAElFTkSuQmCC">
+<style>
+:root{
+  --bg:#13151b; --panel:#1b1e26; --panel2:#222632; --line:#2f3443; --text:#e7e9ef; --muted:#9aa1b3;
+  --accent:#e2b25a; --accent2:#f3d08f; --pos:#6fcf97; --neg:#ef7f7f; --info:#7fb2ef;
+  --mono:"BIZ UDGothic","BIZ UDゴシック",Consolas,"Cascadia Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.6 "Yu Gothic UI","Meiryo UI","Hiragino Sans",system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:linear-gradient(#1d2029,#171a21)}
+header img{width:28px;height:28px}
+header h1{font-size:18px;margin:0;letter-spacing:.12em;color:var(--accent2)}
+header .sub{color:var(--muted);font-size:12px}
+header .sp{flex:1}
+button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent2)}
+button.ok{border-color:var(--pos);color:var(--pos)}
+main{flex:1;display:grid;grid-template-columns:300px 1fr;min-height:0}
+#side{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+#drop{margin:12px;border:2px dashed var(--line);border-radius:10px;padding:18px 10px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+#drop:hover,body.drag #drop{border-color:var(--accent);color:var(--accent2);background:#e2b25a10}
+#drop b{display:block;color:var(--text);font-size:15px;margin-bottom:2px}
+#list{flex:1;overflow:auto;padding:0 8px 8px}
+.item{display:flex;gap:8px;align-items:center;padding:6px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.item:hover{background:var(--panel2)}
+.item.sel{background:var(--panel2);border-color:var(--accent)}
+.item img,.item .ph{width:48px;height:48px;object-fit:cover;border-radius:5px;background:#0006;flex:none;display:grid;place-items:center;color:var(--muted);font-size:11px}
+.item .nm{font-size:12px;word-break:break-all;line-height:1.35}
+.badge{display:inline-block;font-size:10px;padding:0 6px;border-radius:9px;border:1px solid var(--line);color:var(--muted);margin-top:2px}
+.badge.api{border-color:var(--pos);color:var(--pos)}
+.badge.wf{border-color:var(--info);color:var(--info)}
+.badge.a1{border-color:var(--accent);color:var(--accent)}
+.badge.none{border-color:var(--neg);color:var(--neg)}
+#sidefoot{padding:8px 12px;border-top:1px solid var(--line);display:flex;gap:6px;justify-content:space-between;color:var(--muted);font-size:12px;align-items:center}
+#view{overflow:auto;min-height:0;padding:16px 20px 40px}
+.empty{height:100%;display:grid;place-items:center;color:var(--muted);text-align:center}
+.top{display:flex;gap:16px;align-items:flex-start;margin-bottom:14px}
+.top img{max-width:220px;max-height:220px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#0006}
+.top .info{flex:1;min-width:0}
+.top h2{margin:0 0 4px;font-size:16px;word-break:break-all}
+.top .meta{color:var(--muted);font-size:12px}
+.top .acts{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:10px 0 14px}
+.tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:6px 12px;color:var(--muted)}
+.tabs button.on{color:var(--accent2);border-bottom-color:var(--accent)}
+.sec{margin-bottom:18px}
+.sec>h3{font-size:13px;margin:0 0 6px;display:flex;align-items:center;gap:8px;letter-spacing:.06em}
+.sec>h3 .dot{width:8px;height:8px;border-radius:50%}
+.sec>h3 .sp{flex:1}
+.pos .dot{background:var(--pos)} .neg .dot{background:var(--neg)} .oth .dot{background:var(--info)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.pos .card{border-left:3px solid var(--pos)} .neg .card{border-left:3px solid var(--neg)}
+.card .hd{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 10px;background:var(--panel2);font-size:12px;color:var(--muted)}
+.card .hd .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .hd button{padding:1px 8px;font-size:12px}
+.card pre{margin:0;padding:10px 12px;white-space:pre-wrap;word-break:break-word;font:13px/1.7 var(--mono)}
+.w{color:var(--accent2)} .l{color:#c79bf2} .bk{color:var(--info);font-weight:bold}
+.grp{border:1px solid var(--line);border-radius:10px;padding:12px 14px 4px;margin-bottom:16px}
+.grp>.gt{font-size:12px;color:var(--muted);margin-bottom:10px}
+.grp>.gt b{color:var(--text)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:normal;width:130px;white-space:nowrap}
+td.src{color:var(--muted);font-size:12px;width:35%}
+td.v{font-family:var(--mono);word-break:break-all}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:2px 10px;font-size:12px}
+.chip b{color:var(--accent2);font-weight:normal;margin-left:4px;font-family:var(--mono)}
+.note{color:var(--muted);font-size:12px;margin:6px 0 12px}
+.warn{color:var(--neg)}
+textarea.raw{width:100%;height:55vh;background:#0e1015;color:#cfd4df;border:1px solid var(--line);border-radius:8px;font:12px/1.5 var(--mono);padding:10px;resize:vertical}
+.rawbar{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.rawbar select{font:inherit;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+#zoom{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;cursor:zoom-out}
+#zoom img{max-width:96vw;max-height:96vh}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--accent);color:#1a1300;padding:6px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
+#toast.on{opacity:1}
+label.tg{color:var(--muted);font-size:12px;display:flex;gap:4px;align-items:center;cursor:pointer}
+@media (max-width:760px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr}#side{max-height:40vh;border-right:none;border-bottom:1px solid var(--line)}.top{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/png;base64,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" alt="">
+  <h1>解読工房</h1>
+  <span class="sub">ComfyUI 画像のメタデータからプロンプトを読み出す</span>
+  <span class="sp"></span>
+  <label class="tg"><input type="checkbox" id="hl" checked>強調表示</label>
+</header>
+<main>
+  <aside id="side">
+    <div id="drop"><b>画像をここへドロップ</b>クリックで選択 / Ctrl+V で貼り付け<br><span style="font-size:11px">PNG・WebP・JPEG・workflow.json</span></div>
+    <input type="file" id="fi" multiple accept=".png,.webp,.jpg,.jpeg,.json,image/*,application/json" hidden>
+    <div id="list"></div>
+    <div id="sidefoot"><span id="cnt">0 件</span><span>↑↓ で切替</span><button id="clr">全部消す</button></div>
+  </aside>
+  <section id="view"><div class="empty"><div>ComfyUI で保存した画像を左にドロップしてください。<br>ポジティブ/ネガティブ、シードやサンプラー、モデル・LoRA を表示します。</div></div></section>
+</main>
+<div id="zoom"><img alt=""></div>
+<div id="toast"></div>
+
+<script id="core">
+/* ===== 解析コア(DOM 非依存) ===== */
+const latin1 = u => new TextDecoder('latin1').decode(u);
+const utf8 = u => new TextDecoder('utf-8').decode(u);
+function decodeText(u){ try{ return new TextDecoder('utf-8',{fatal:true}).decode(u); }catch(e){ return latin1(u); } }
+async function inflate(u){
+  const s = new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+function isPNG(b){ return b.length>8 && b[0]===0x89 && b[1]===0x50 && b[2]===0x4E && b[3]===0x47; }
+
+async function parsePNG(b){
+  const out = {}; const dv = new DataView(b.buffer,b.byteOffset,b.byteLength); let p = 8;
+  while(p+8 <= b.length){
+    const len = dv.getUint32(p);
+    const type = String.fromCharCode(b[p+4],b[p+5],b[p+6],b[p+7]);
+    const ds = p+8, de = ds+len; if(de > b.length) break;
+    const d = b.subarray(ds,de);
+    try{
+      if(type==='IHDR'){ out.__w = dv.getUint32(ds); out.__h = dv.getUint32(ds+4); }
+      else if(type==='tEXt'){ const z=d.indexOf(0); out[latin1(d.subarray(0,z))] = decodeText(d.subarray(z+1)); }
+      else if(type==='zTXt'){ const z=d.indexOf(0); out[latin1(d.subarray(0,z))] = decodeText(await inflate(d.subarray(z+2))); }
+      else if(type==='iTXt'){
+        const z=d.indexOf(0); const k=latin1(d.subarray(0,z)); const cf=d[z+1];
+        let q=d.indexOf(0,z+3)+1; q=d.indexOf(0,q)+1;
+        let t=d.subarray(q); if(cf===1) t=await inflate(t); out[k]=utf8(t);
+      }
+      else if(type==='IEND') break;
+    }catch(e){ /* 壊れたチャンクは飛ばす */ }
+    p = de+4;
+  }
+  return out;
+}
+
+/* WebP / JPEG: EXIF 等に入った "prompt:{...}" "workflow:{...}" を探す */
+function extractBalanced(s,i){
+  let depth=0,inStr=false,esc=false;
+  for(let j=i;j<s.length;j++){
+    const c=s[j];
+    if(inStr){ if(esc) esc=false; else if(c==='\\') esc=true; else if(c==='"') inStr=false; continue; }
+    if(c==='"') inStr=true; else if(c==='{') depth++; else if(c==='}'){ depth--; if(depth===0) return s.slice(i,j+1); }
+  }
+  return null;
+}
+function scanGeneric(b){
+  const out={}; const s=decodeText(b.length<64e6?b:b.subarray(0,64e6));
+  const re=/(prompt|workflow)\s*:\s*\{/g; let m;
+  while((m=re.exec(s))){
+    if(out[m[1]]) continue;
+    const prev=s[m.index-1]; if(prev==='"'||/\w/.test(prev||'')) continue;
+    const j=extractBalanced(s,m.index+m[0].length-1); if(j){ out[m[1]]=j; re.lastIndex=m.index+m[0].length-1+j.length; }
+  }
+  const pm=s.indexOf('Steps: '); // A1111 風
+  if(!out.prompt && !out.workflow && pm>0){ const st=s.lastIndexOf('\0',pm); out.parameters=s.slice(st+1, s.indexOf('\0',pm)>0?s.indexOf('\0',pm):undefined).replace(/^UNICODE|^ASCII/,''); }
+  return out;
+}
+function safeJSON(s){
+  if(typeof s!=='string') return null;
+  try{ return JSON.parse(s); }catch(e){
+    try{ return JSON.parse(s.replace(/\bNaN\b/g,'null').replace(/-?\bInfinity\b/g,'null')); }catch(e2){ return null; }
+  }
+}
+
+/* UI ワークフロー → API 風グラフに変換(prompt が無い時の予備) */
+const KNOWN_WIDGETS = {
+  KSampler:['seed','control_after_generate','steps','cfg','sampler_name','scheduler','denoise'],
+  KSamplerAdvanced:['add_noise','noise_seed','control_after_generate','steps','cfg','sampler_name','scheduler','start_at_step','end_at_step','return_with_leftover_noise'],
+  CheckpointLoaderSimple:['ckpt_name'], UNETLoader:['unet_name','weight_dtype'], VAELoader:['vae_name'],
+  LoraLoader:['lora_name','strength_model','strength_clip'], LoraLoaderModelOnly:['lora_name','strength_model'],
+  EmptyLatentImage:['width','height','batch_size'], EmptySD3LatentImage:['width','height','batch_size'],
+  CLIPTextEncode:['text'], CLIPLoader:['clip_name','type'], DualCLIPLoader:['clip_name1','clip_name2','type'],
+  RandomNoise:['noise_seed','control_after_generate'], BasicScheduler:['scheduler','steps','denoise'],
+  KSamplerSelect:['sampler_name'], CFGGuider:['cfg'], FluxGuidance:['guidance'], ModelSamplingSD3:['shift'],
+};
+function wfToGraph(wf){
+  const from={};
+  for(const l of wf.links||[]){
+    if(Array.isArray(l)) from[l[0]]=[String(l[1]),l[2]];
+    else if(l&&l.id!=null) from[l.id]=[String(l.origin_id),l.origin_slot];
+  }
+  const g={};
+  for(const n of wf.nodes||[]){
+    if(n.mode===2||n.mode===4) continue; // ミュート・バイパスは除外
+    const inputs={};
+    for(const inp of n.inputs||[]) if(inp.link!=null && from[inp.link]) inputs[inp.name]=from[inp.link];
+    const wv=n.widgets_values;
+    if(wv && !Array.isArray(wv) && typeof wv==='object'){ for(const [k,v] of Object.entries(wv)) if(!(k in inputs)) inputs[k]=v; }
+    else if(Array.isArray(wv)){
+      const names=KNOWN_WIDGETS[n.type];
+      if(names) names.forEach((k,i)=>{ if(i<wv.length && !(k in inputs)) inputs[k]=wv[i]; });
+      else if(/text|prompt|string|wildcard|note|encode/i.test(n.type||'')) wv.forEach((v,i)=>{ if(typeof v==='string'&&v.trim()) inputs[i===0?'text':'text_'+i]=v; });
+    }
+    g[String(n.id)]={class_type:n.type,inputs,_meta:{title:n.title||n.type}};
+  }
+  return g;
+}
+
+const SKIP=new Set(['clip','model','vae','image','images','pixels','latent','latent_image','samples','mask','control_net','style_model','clip_vision','clip_vision_output','upscale_model','noise','sigmas','sampler','guider','ipadapter','insightface','unet']);
+const textKey=k=>/text|prompt|string|wildcard|caption|tags?$|^value$/i.test(k);
+
+function analyzeGraph(g,res){
+  const isLink=v=>Array.isArray(v)&&v.length===2&&(typeof v[1]==='number')&&(String(v[0]) in g);
+  const title=id=>(g[id]._meta&&g[id]._meta.title)||g[id].class_type||('#'+id);
+  const ids=Object.keys(g).sort((a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0));
+
+  function collect(link){
+    const out=[],seen=new Set(),q=[String(link[0])];
+    while(q.length){
+      const id=q.shift(); if(seen.has(id)||!g[id]) continue; seen.add(id);
+      for(const [k,v] of Object.entries(g[id].inputs||{})){
+        if(isLink(v)){ if(!SKIP.has(k.toLowerCase())) q.push(String(v[0])); }
+        else if(typeof v==='string'&&v.trim()&&textKey(k)) out.push({id,title:title(id),cls:g[id].class_type,key:k,text:v});
+      }
+    }
+    return out;
+  }
+  function resolve(v,key,d=0){
+    if(!isLink(v)) return v;
+    if(d>4) return undefined;
+    const inp=g[String(v[0])].inputs||{};
+    for(const k of [key,'value','int','float','number','seed','noise_seed']) if(k in inp) return resolve(inp[k],key,d+1);
+    return undefined;
+  }
+
+  let roots=ids.filter(id=>{const i=g[id].inputs||{};return (isLink(i.positive)||isLink(i.negative)||isLink(i.conditioning))&&/sampler|guider/i.test(g[id].class_type||'');});
+  if(!roots.length) roots=ids.filter(id=>{const i=g[id].inputs||{};return isLink(i.positive)||isLink(i.negative);});
+  const gmap=new Map();
+  for(const id of roots){
+    const i=g[id].inputs;
+    const pos=isLink(i.positive)?collect(i.positive):isLink(i.conditioning)?collect(i.conditioning):[];
+    const neg=isLink(i.negative)?collect(i.negative):[];
+    const params={};
+    for(const k of ['seed','noise_seed','steps','cfg','sampler_name','scheduler','denoise']) if(k in i){ const r=resolve(i[k],k); if(r!==undefined&&typeof r!=='object') params[k==='noise_seed'?'seed':k]=r; }
+    const key=JSON.stringify([pos.map(t=>t.text),neg.map(t=>t.text)]);
+    if(gmap.has(key)){ const e=gmap.get(key); e.titles.push(title(id)); e.paramsList.push(params); }
+    else gmap.set(key,{titles:[title(id)],pos,neg,paramsList:[params]});
+  }
+  res.groups=[...gmap.values()].filter(x=>x.pos.length||x.neg.length);
+
+  // 全テキストノード
+  for(const id of ids){
+    for(const [k,v] of Object.entries(g[id].inputs||{})){
+      if(typeof v==='string'&&v.trim()&&textKey(k)) res.allTexts.push({id,title:title(id),cls:g[id].class_type,key:k,text:v});
+    }
+  }
+
+  // 生成設定・モデル類
+  const SET={seed:'シード',noise_seed:'シード',steps:'ステップ',cfg:'CFG',sampler_name:'サンプラー',scheduler:'スケジューラ',denoise:'デノイズ',guidance:'Guidance',shift:'Shift'};
+  const MOD={ckpt_name:'チェックポイント',unet_name:'拡散モデル',vae_name:'VAE',clip_name:'テキストエンコーダ',clip_name1:'テキストエンコーダ',clip_name2:'テキストエンコーダ',clip_name3:'テキストエンコーダ',control_net_name:'ControlNet',model_name:'モデル',upscale_model:'アップスケーラ'};
+  const sset=new Set(),mset=new Set();
+  const add=(arr,set,label,val,src)=>{ const k=label+'\u0000'+val; if(set.has(k)){ arr.find(x=>x.label===label&&x.value===String(val)).src.push(src); return; } set.add(k); arr.push({label,value:String(val),src:[src]}); };
+  for(const id of ids){
+    const n=g[id],i=n.inputs||{},t=title(id),cls=n.class_type||'';
+    for(const [k,v] of Object.entries(i)){
+      if(isLink(v)||v==null) continue;
+      if(SET[k]&&typeof v!=='object') add(res.settings,sset,SET[k],v,t);
+      else if((k==='width'||k==='height'||k==='batch_size')&&/latent/i.test(cls)&&typeof v!=='object') add(res.settings,sset,{width:'幅',height:'高さ',batch_size:'バッチ数'}[k],v,t);
+      else if(MOD[k]&&typeof v==='string') add(res.models,mset,MOD[k],v,t);
+      else if(k==='lora_name'&&typeof v==='string'){
+        const sm=i.strength_model, sc=i.strength_clip;
+        res.loras.push({name:v,str:[sm,sc].filter(x=>x!==undefined&&!isLink(x)).join(' / '),src:t});
+      }
+      else if(v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.lora==='string'&&v.lora!=='None'){
+        if(v.on===false) continue;
+        res.loras.push({name:v.lora,str:[v.strength,v.strengthTwo].filter(x=>x!=null).join(' / '),src:t});
+      }
+    }
+  }
+  // テキスト内の <lora:name:w>
+  const lre=/<lora:([^:>]+)(?::([^>]+))?>/gi;
+  for(const gr of res.groups) for(const t of gr.pos){ let m; while((m=lre.exec(t.text))) res.loras.push({name:m[1],str:m[2]||'',src:t.title+'(タグ)'}); }
+}
+
+function parseA1111(s){
+  const o={raw:s,pos:'',neg:'',params:''};
+  let rest=s; const si=rest.lastIndexOf('\nSteps:'); if(si>=0){ o.params=rest.slice(si+1).trim(); rest=rest.slice(0,si); }
+  else if(rest.startsWith('Steps:')){ o.params=rest; rest=''; }
+  const ni=rest.indexOf('Negative prompt:');
+  if(ni>=0){ o.pos=rest.slice(0,ni).trim(); o.neg=rest.slice(ni+16).trim(); } else o.pos=rest.trim();
+  return o;
+}
+
+function analyze(meta){
+  const res={source:'none',groups:[],allTexts:[],settings:[],models:[],loras:[],a1111:null,meta};
+  const api=safeJSON(meta.prompt), wf=safeJSON(meta.workflow);
+  let g=null;
+  if(api&&typeof api==='object'&&!Array.isArray(api)&&Object.values(api).some(n=>n&&n.class_type)){ g=api; res.source='api'; }
+  else if(wf&&Array.isArray(wf.nodes)){ g=wfToGraph(wf); res.source='wf'; }
+  if(g) analyzeGraph(g,res);
+  if(meta.parameters){ res.a1111=parseA1111(meta.parameters); if(res.source==='none') res.source='a1'; }
+  return res;
+}
+
+async function readMeta(name,b){
+  if(isPNG(b)) return await parsePNG(b);
+  if(/\.json$/i.test(name)||b[0]===0x7B){
+    const t=decodeText(b), j=safeJSON(t);
+    if(j&&Array.isArray(j.nodes)) return {workflow:t};
+    if(j) return {prompt:t};
+    return {};
+  }
+  return scanGeneric(b);
+}
+</script>
+
+<script>
+/* ===== 画面 ===== */
+const $=s=>document.querySelector(s);
+const items=[]; let cur=-1, tab='main';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),1300); }
+async function copy(text,btn){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast('コピーしました'); if(btn){ btn.classList.add('ok'); setTimeout(()=>btn.classList.remove('ok'),900); }
+}
+function download(name,text){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function hl(t){
+  let h=esc(t);
+  if(!$('#hl').checked) return h;
+  h=h.replace(/&lt;lora:[^&]*?&gt;/gi,m=>`<span class="l">${m}</span>`);
+  h=h.replace(/\(([^()]*?):\s*-?[\d.]+\)/g,m=>`<span class="w">${m}</span>`);
+  h=h.replace(/\bBREAK\b/g,'<span class="bk">BREAK</span>');
+  return h;
+}
+
+async function addFiles(files){
+  const start=items.length;
+  for(const f of files){
+    if(!f) continue;
+    const b=new Uint8Array(await f.arrayBuffer());
+    let meta={}; try{ meta=await readMeta(f.name,b); }catch(e){ console.error(e); }
+    const it={name:f.name||'貼り付け画像',size:f.size,url:/^image\//.test(f.type)||/\.(png|webp|jpe?g)$/i.test(f.name)?URL.createObjectURL(f):null,res:analyze(meta)};
+    items.push(it);
+  }
+  renderList(); if(items.length>start) select(start);
+}
+function badge(r){
+  return {api:'<span class="badge api">ComfyUI</span>',wf:'<span class="badge wf">workflowのみ</span>',a1:'<span class="badge a1">A1111系</span>',none:'<span class="badge none">メタデータなし</span>'}[r.source];
+}
+function renderList(){
+  $('#list').innerHTML=items.map((it,i)=>`<div class="item${i===cur?' sel':''}" data-i="${i}">${it.url?`<img src="${it.url}" loading="lazy">`:'<div class="ph">JSON</div>'}<div><div class="nm">${esc(it.name)}</div>${badge(it.res)}</div></div>`).join('');
+  $('#cnt').textContent=items.length+' 件';
+}
+function select(i){ if(i<0||i>=items.length) return; cur=i; renderList(); render(); const el=$(`.item[data-i="${i}"]`); el&&el.scrollIntoView({block:'nearest'}); }
+
+function card(t,label){
+  return `<div class="card"><div class="hd"><span class="t">${esc(label||(t.title+'  ·  '+t.key))}</span><button data-copy="${esc(t.text)}">コピー</button></div><pre>${hl(t.text)}</pre></div>`;
+}
+function joined(arr){ return arr.map(t=>t.text.trim()).join('\n'); }
+function promptSection(cls,name,arr){
+  if(!arr.length) return `<div class="sec ${cls}"><h3><span class="dot"></span>${name}</h3><div class="note">(なし)</div></div>`;
+  return `<div class="sec ${cls}"><h3><span class="dot"></span>${name}<span class="sp"></span>${arr.length>1?`<button data-copy="${esc(joined(arr))}">まとめてコピー</button>`:''}</h3>${arr.map(t=>card(t)).join('')}</div>`;
+}
+function paramChips(p){
+  const L={seed:'シード',steps:'ステップ',cfg:'CFG',sampler_name:'サンプラー',scheduler:'スケジューラ',denoise:'デノイズ'};
+  const ks=Object.keys(L).filter(k=>p[k]!==undefined);
+  return ks.length?`<div class="chips">${ks.map(k=>`<span class="chip">${L[k]}<b>${esc(p[k])}</b></span>`).join('')}</div>`:'';
+}
+function summaryText(it){
+  const r=it.res,L=[];
+  r.groups.forEach((g,i)=>{ if(r.groups.length>1) L.push(`■ ${g.titles.join(' / ')}`); L.push('Positive:\n'+joined(g.pos)); if(g.neg.length) L.push('Negative:\n'+joined(g.neg)); });
+  if(r.a1111&&!r.groups.length){ L.push('Positive:\n'+r.a1111.pos); if(r.a1111.neg) L.push('Negative:\n'+r.a1111.neg); if(r.a1111.params) L.push(r.a1111.params); }
+  if(r.settings.length) L.push(r.settings.map(s=>`${s.label}: ${s.value}`).join(', '));
+  if(r.models.length) L.push(r.models.map(s=>`${s.label}: ${s.value}`).join('\n'));
+  if(r.loras.length) L.push('LoRA: '+r.loras.map(l=>l.name+(l.str?` (${l.str})`:'')).join(', '));
+  return L.join('\n\n');
+}
+
+function render(){
+  const it=items[cur]; if(!it) return;
+  const r=it.res, m=r.meta;
+  const dims=m.__w?`${m.__w} × ${m.__h}px ・ `:'';
+  const kinds=Object.keys(m).filter(k=>!k.startsWith('__'));
+  let h=`<div class="top">${it.url?`<img src="${it.url}" id="pv">`:''}<div class="info"><h2>${esc(it.name)}</h2>
+    <div class="meta">${dims}${(it.size/1024).toFixed(0)} KB ・ 埋め込み: ${kinds.length?kinds.map(esc).join(', '):'なし'}</div>
+    <div class="acts">${r.source!=='none'?'<button id="cpall">要約をコピー</button>':''}${m.prompt?'<button id="dlp">prompt を保存 (.json)</button>':''}${m.workflow?'<button id="dlw">workflow を保存 (.json)</button>':''}</div></div></div>`;
+  h+=`<div class="tabs"><button data-tab="main" class="${tab==='main'?'on':''}">プロンプト</button><button data-tab="all" class="${tab==='all'?'on':''}">全テキストノード (${r.allTexts.length})</button><button data-tab="set" class="${tab==='set'?'on':''}">設定・モデル</button><button data-tab="raw" class="${tab==='raw'?'on':''}">生データ</button></div>`;
+
+  if(r.source==='none'){
+    h+=`<div class="note warn">この画像には読み取れる生成メタデータがありません。SNS・画像編集ソフトを通すと消えることが多いです。ComfyUI の出力フォルダにある元ファイルで試してください。</div>`;
+  } else if(tab==='main'){
+    if(r.source==='wf') h+=`<div class="note">※ API形式の prompt が無かったため、workflow から推定しています(ウィジェット順の推測を含みます)。</div>`;
+    if(r.groups.length){
+      r.groups.forEach((g,i)=>{
+        const inner=paramChips(g.paramsList[0])+promptSection('pos','ポジティブ',g.pos)+promptSection('neg','ネガティブ',g.neg);
+        h+= r.groups.length>1 ? `<div class="grp"><div class="gt">パス ${i+1}:<b>${esc(g.titles.join(' / '))}</b></div>${inner}</div>` : inner;
+      });
+    } else if(r.a1111){
+      const a=r.a1111;
+      h+=promptSection('pos','ポジティブ',a.pos?[{title:'parameters',key:'positive',text:a.pos}]:[])+promptSection('neg','ネガティブ',a.neg?[{title:'parameters',key:'negative',text:a.neg}]:[]);
+      if(a.params) h+=`<div class="sec oth"><h3><span class="dot"></span>パラメータ</h3>${card({text:a.params},'parameters')}</div>`;
+    } else {
+      h+=`<div class="note">サンプラーからたどれるプロンプトが見つかりませんでした。「全テキストノード」タブを見てください。</div>`;
+    }
+  } else if(tab==='all'){
+    h+=`<div class="note">グラフ内で文字列を持つノードをすべて並べています(未接続・メモ用ノードも含む)。</div>`;
+    h+=r.allTexts.length?`<div class="sec oth">${r.allTexts.map(t=>card(t,`#${t.id}  ${t.title}  ·  ${t.key}`)).join('')}</div>`:'<div class="note">(なし)</div>';
+  } else if(tab==='set'){
+    const tbl=(rows)=>`<table>${rows.map(x=>`<tr><th>${esc(x.label)}</th><td class="v">${esc(x.value)}</td><td class="src">${esc(x.src.join(', '))}</td></tr>`).join('')}</table>`;
+    h+=`<div class="sec oth"><h3><span class="dot"></span>生成設定</h3>${r.settings.length?tbl(r.settings):'<div class="note">(なし)</div>'}</div>`;
+    h+=`<div class="sec oth"><h3><span class="dot"></span>モデル</h3>${r.models.length?tbl(r.models):'<div class="note">(なし)</div>'}</div>`;
+    h+=`<div class="sec oth"><h3><span class="dot"></span>LoRA</h3>${r.loras.length?`<table>${r.loras.map(l=>`<tr><td class="v">${esc(l.name)}</td><td class="v" style="width:110px">${esc(l.str)}</td><td class="src">${esc(l.src)}</td></tr>`).join('')}</table>`:'<div class="note">(なし)</div>'}</div>`;
+  } else if(tab==='raw'){
+    const keys=kinds.length?kinds:['(なし)'];
+    h+=`<div class="rawbar"><select id="rawk">${keys.map(k=>`<option>${esc(k)}</option>`).join('')}</select><button id="rawfmt">整形</button><button id="rawcp">コピー</button></div><textarea class="raw" id="raw" readonly></textarea>`;
+  }
+  $('#view').innerHTML=h;
+  if(tab==='raw'){ const show=(fmt)=>{ const k=$('#rawk').value; let v=m[k]||''; if(fmt){ const j=safeJSON(v); if(j) v=JSON.stringify(j,null,2); } $('#raw').value=v; }; show(true); $('#rawk').onchange=()=>show(true); $('#rawfmt').onclick=()=>show(true); $('#rawcp').onclick=e=>copy($('#raw').value,e.target); }
+  const base=it.name.replace(/\.[^.]+$/,'');
+  $('#dlp')&&($('#dlp').onclick=()=>download(base+'_prompt.json',JSON.stringify(safeJSON(m.prompt)??m.prompt,null,2)));
+  $('#dlw')&&($('#dlw').onclick=()=>download(base+'_workflow.json',m.workflow));
+  $('#cpall')&&($('#cpall').onclick=e=>copy(summaryText(it),e.target));
+  $('#pv')&&($('#pv').onclick=()=>{ $('#zoom img').src=it.url; $('#zoom').style.display='grid'; });
+}
+
+/* イベント */
+$('#view').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.copy!==undefined) copy(b.dataset.copy,b);
+  if(b.dataset.tab){ tab=b.dataset.tab; render(); }
+});
+$('#list').addEventListener('click',e=>{ const el=e.target.closest('.item'); if(el) select(+el.dataset.i); });
+$('#drop').onclick=()=>$('#fi').click();
+$('#fi').onchange=e=>{ addFiles([...e.target.files]); e.target.value=''; };
+$('#clr').onclick=()=>{ items.forEach(it=>it.url&&URL.revokeObjectURL(it.url)); items.length=0; cur=-1; renderList(); $('#view').innerHTML='<div class="empty"><div>画像をドロップしてください。</div></div>'; };
+$('#zoom').onclick=()=>$('#zoom').style.display='none';
+$('#hl').onchange=()=>render();
+['dragenter','dragover'].forEach(ev=>window.addEventListener(ev,e=>{ e.preventDefault(); e.dataTransfer.dropEffect='copy'; document.body.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev=>window.addEventListener(ev,e=>{ e.preventDefault(); if(ev==='drop'||!e.relatedTarget) document.body.classList.remove('drag'); }));
+window.addEventListener('drop',e=>{ const fs=[...(e.dataTransfer.files||[])]; if(fs.length) addFiles(fs); });
+window.addEventListener('paste',e=>{ const fs=[...(e.clipboardData.items||[])].filter(x=>x.kind==='file').map(x=>x.getAsFile()); if(fs.length) addFiles(fs); });
+window.addEventListener('keydown',e=>{
+  if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowDown'){ e.preventDefault(); select(cur+1); }
+  if(e.key==='ArrowUp'){ e.preventDefault(); select(cur-1); }
+  if(e.key==='Escape') $('#zoom').style.display='none';
+});
+</script>
+</body>
+</html>
