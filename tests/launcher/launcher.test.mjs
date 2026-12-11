@@ -26,11 +26,24 @@ function runPsCommand(script, env) {
 
 const asAsciiLines = (buf) => buf.toString('ascii').split(/\r\n|\n/).map((s) => s.trim()).filter(Boolean);
 const asCp932 = (buf) => new TextDecoder('shift_jis').decode(buf);
-const eqPath = (a, b) => path.win32.normalize(a).toLowerCase() === path.win32.normalize(b).toLowerCase();
+// プロセスの標準出力は実行環境のコンソール文字コードで出る（実機は CP932、CI は UTF-8）。
+// UTF-8 として読めて置換文字が無ければ UTF-8、だめなら CP932 とみなす(.bat 読解専用の asCp932 とは別)。
+function decodeStdout(buf) {
+  if (!buf || !buf.length) return '';
+  const utf8 = new TextDecoder('utf-8').decode(buf);
+  return utf8.includes('\uFFFD') ? asCp932(buf) : utf8;
+}
+function eqPath(a, b) {
+  const norm = (p) => {
+    try { return fs.realpathSync.native(p).toLowerCase(); }
+    catch { return path.win32.normalize(p).toLowerCase(); }
+  };
+  return norm(a) === norm(b);
+}
 
 function printUrlOf(lp) {
   const r = runLaunch(lp, ['-PrintUrl']);
-  assert.equal(r.status, 0, `PrintUrl 失敗: status=${r.status} err=${r.error ?? ''} stderr=${asCp932(r.stderr ?? Buffer.alloc(0))}`);
+  assert.equal(r.status, 0, `PrintUrl 失敗: status=${r.status} err=${r.error ?? ''} stdout=${decodeStdout(r.stdout)} stderr=${decodeStdout(r.stderr ?? Buffer.alloc(0))}`);
   const lines = asAsciiLines(r.stdout);
   assert.equal(lines.length, 1, `PrintUrl の出力は1行のはず: ${JSON.stringify(lines)}`);
   return lines[0];
@@ -91,7 +104,7 @@ function snapshotBrowserWindows() {
   const r = spawnSync(PS, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script],
     { encoding: 'buffer', timeout: 60000 });
   if (r.status !== 0) return [];
-  return asCp932(r.stdout).split(/\r\n|\n/).map((s) => s.trim()).filter(Boolean)
+  return decodeStdout(r.stdout).split(/\r\n|\n/).map((s) => s.trim()).filter(Boolean)
     .map((line) => {
       const [pid, handle, name, ...rest] = line.split('|');
       return { pid: Number(pid), handle, name, title: rest.join('|') };
@@ -142,7 +155,7 @@ function snapshotDesktopLnk() {
   const r = spawnSync(PS, ['-NoProfile', '-Command', "[Environment]::GetFolderPath('Desktop')"],
     { encoding: 'buffer', timeout: 30000 });
   assert.equal(r.status, 0, 'デスクトップフォルダを取得できませんでした');
-  const dir = asCp932(r.stdout).trim();
+  const dir = decodeStdout(r.stdout).trim();
   const lnk = path.join(dir, '解読工房.lnk');
   if (!fs.existsSync(lnk)) return { exists: false, mtimeMs: null };
   return { exists: true, mtimeMs: fs.statSync(lnk).mtimeMs };
@@ -178,7 +191,7 @@ test('T40 文字コード：launch.ps1 は BOM付きUTF-8・CRLF、2つの .bat 
 
 test('T41 -PrintUrl が終了コード0で、1行の URL を出す', () => {
   const r = runLaunch(launchPath, ['-PrintUrl']);
-  assert.equal(r.status, 0, `status=${r.status} err=${r.error ?? ''} stderr=${asCp932(r.stderr ?? Buffer.alloc(0))}`);
+  assert.equal(r.status, 0, `status=${r.status} err=${r.error ?? ''} stdout=${decodeStdout(r.stdout)} stderr=${decodeStdout(r.stderr ?? Buffer.alloc(0))}`);
   const lines = asAsciiLines(r.stdout);
   assert.equal(lines.length, 1, `出力は1行のはず: ${JSON.stringify(lines)}`);
   assert.ok(lines[0].startsWith('file:///'), `URL が file:/// で始まっていません: ${lines[0]}`);
@@ -198,7 +211,9 @@ test('T44 日本語とスペースの入ったフォルダに一式を写して�
   try {
     const url = printUrlOf(copy.launch);
     assertUrlShape(url);
-    assert.ok(eqPath(urlToWinPath(url), path.join(copy.appDir, '解読工房.html')));
+    const decoded44 = urlToWinPath(url);
+    const expected44 = path.join(copy.appDir, '解読工房.html');
+    assert.ok(eqPath(decoded44, expected44), `復元パス=${decoded44} 期待=${expected44} URL=${url}`);
   } finally {
     copy.cleanup();
   }
@@ -209,7 +224,7 @@ test('T45 解読工房.html を消した写しで -PrintUrl を動かすと終�
   try {
     const r = runLaunch(copy.launch, ['-PrintUrl']);
     assert.equal(r.status, 1, `status=${r.status} err=${r.error ?? ''}`);
-    const out = asCp932(r.stdout);
+    const out = decodeStdout(r.stdout);
     assert.ok(out.includes('解読工房.html'), `理由にファイル名がありません: ${out}`);
     assert.ok(out.includes('見つかりませんでした'), `理由が出ていません: ${out}`);
   } finally {
@@ -227,8 +242,8 @@ function readShortcutDump(lnk) {
     + '$o = [pscustomobject]@{TargetPath=$sc.TargetPath; Arguments=$sc.Arguments; WorkingDirectory=$sc.WorkingDirectory; '
     + 'IconLocation=$sc.IconLocation; WindowStyle=$sc.WindowStyle; Description=$sc.Description}; $o | ConvertTo-Json -Compress';
   const r = runPsCommand(script, { TEST_LNK_PATH: lnk });
-  assert.equal(r.status, 0, `ショートカット読み取り失敗: ${asCp932(r.stderr ?? Buffer.alloc(0))}`);
-  return JSON.parse(asCp932(r.stdout));
+  assert.equal(r.status, 0, `ショートカット読み取り失敗: ${decodeStdout(r.stderr ?? Buffer.alloc(0))}`);
+  return JSON.parse(decodeStdout(r.stdout));
 }
 
 test('T46 -Shortcut -LinkDir で 解読工房.lnk ができ、中身が仕様どおり', () => {
@@ -237,8 +252,8 @@ test('T46 -Shortcut -LinkDir で 解読工房.lnk ができ、中身が仕様ど
     const linkDir = path.join(copy.tmp, 'links');
     fs.mkdirSync(linkDir);
     const r = runShortcut(copy, linkDir);
-    assert.equal(r.status, 0, `status=${r.status} err=${r.error ?? ''} stderr=${asCp932(r.stderr ?? Buffer.alloc(0))}`);
-    assert.ok(asCp932(r.stdout).includes('ショートカットを作りました'), '作成通知が標準出力に出ていません');
+    assert.equal(r.status, 0, `status=${r.status} err=${r.error ?? ''} stdout=${decodeStdout(r.stdout)} stderr=${decodeStdout(r.stderr ?? Buffer.alloc(0))}`);
+    assert.ok(decodeStdout(r.stdout).includes('ショートカットを作りました'), '作成通知が標準出力に出ていません');
     const lnk = path.join(linkDir, '解読工房.lnk');
     assert.ok(fs.existsSync(lnk), '解読工房.lnk ができていません');
 
@@ -261,8 +276,10 @@ test('T47 T46 をもう一度動かしても、ショートカットは1つの�
   try {
     const linkDir = path.join(copy.tmp, 'links');
     fs.mkdirSync(linkDir);
-    assert.equal(runShortcut(copy, linkDir).status, 0);
-    assert.equal(runShortcut(copy, linkDir).status, 0);
+    const r47a = runShortcut(copy, linkDir);
+    assert.equal(r47a.status, 0, `1回目 status=${r47a.status} stdout=${decodeStdout(r47a.stdout)} stderr=${decodeStdout(r47a.stderr ?? Buffer.alloc(0))}`);
+    const r47b = runShortcut(copy, linkDir);
+    assert.equal(r47b.status, 0, `2回目 status=${r47b.status} stdout=${decodeStdout(r47b.stdout)} stderr=${decodeStdout(r47b.stderr ?? Buffer.alloc(0))}`);
     const lnks = fs.readdirSync(linkDir).filter((n) => n.toLowerCase().endsWith('.lnk'));
     assert.deepEqual(lnks, ['解読工房.lnk']);
   } finally {
@@ -274,7 +291,7 @@ test('T48 名前なしの値を -PrintUrl と一緒に渡してもエラーに�
   const urlA = printUrlOf(launchPath);
   const before = snapshotDesktopLnk();
   const r = runLaunch(launchPath, ['-PrintUrl', 'foo.png']);
-  assert.equal(r.status, 0, `status=${r.status} err=${r.error ?? ''} stderr=${asCp932(r.stderr ?? Buffer.alloc(0))}`);
+  assert.equal(r.status, 0, `status=${r.status} err=${r.error ?? ''} stdout=${decodeStdout(r.stdout)} stderr=${decodeStdout(r.stderr ?? Buffer.alloc(0))}`);
   const lines = asAsciiLines(r.stdout);
   assert.equal(lines.length, 1, `出力は1行のはず: ${JSON.stringify(lines)}`);
   assert.equal(lines[0], urlA);
@@ -286,7 +303,7 @@ test('T49 -PrintUrl を付けずに動かすと --app=file:/// を持つブラ�
   const url = printUrlOf(launchPath);
   const found49 = await confirmAppOpenAndCleanup(url, () => {
     const r = runLaunch(launchPath, []);
-    assert.equal(r.status, 0, `status=${r.status} err=${r.error ?? ''} stderr=${asCp932(r.stderr ?? Buffer.alloc(0))}`);
+    assert.equal(r.status, 0, `status=${r.status} err=${r.error ?? ''} stdout=${decodeStdout(r.stdout)} stderr=${decodeStdout(r.stderr ?? Buffer.alloc(0))}`);
   });
   console.log(`T49 signal: ${found49.signal}`);
 });
@@ -298,7 +315,7 @@ test('T50 launch.ps1 に ?? や ?. など PowerShell 7 だけの書き方が無�
   const script = '$t=$null; $e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile($env:TEST_PS1_PATH,[ref]$t,[ref]$e); '
     + 'if ($e -and $e.Count -gt 0) { $e | ForEach-Object { Write-Output $_.Message }; exit 1 }';
   const r = runPsCommand(script, { TEST_PS1_PATH: launchPath });
-  assert.equal(r.status, 0, `PowerShell 5.1 の構文チェック失敗: ${asCp932(r.stdout)} ${asCp932(r.stderr ?? Buffer.alloc(0))}`);
+  assert.equal(r.status, 0, `PowerShell 5.1 の構文チェック失敗: ${decodeStdout(r.stdout)} ${decodeStdout(r.stderr ?? Buffer.alloc(0))}`);
 });
 
 test('T51 launch.ps1 と2つの .bat に http:// や https:// への接続が無い', () => {
@@ -315,7 +332,7 @@ test('T52 解読工房を起動.bat を動かすと終了コード0で、T49 と
   const found52 = await confirmAppOpenAndCleanup(url, () => {
     const bat = path.join(rootDir, '解読工房を起動.bat');
     const r = spawnSync('cmd.exe', ['/c', bat], { cwd: rootDir, encoding: 'buffer', timeout: 30000 });
-    assert.equal(r.status, 0, `status=${r.status} err=${r.error ?? ''} stderr=${asCp932(r.stderr ?? Buffer.alloc(0))}`);
+    assert.equal(r.status, 0, `status=${r.status} err=${r.error ?? ''} stdout=${decodeStdout(r.stdout)} stderr=${decodeStdout(r.stderr ?? Buffer.alloc(0))}`);
   });
   console.log(`T52 signal: ${found52.signal}`);
 });
