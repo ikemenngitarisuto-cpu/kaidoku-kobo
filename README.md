@@ -9,3 +9,6 @@ ComfyUI で保存した画像（PNG・WebP・JPEG）や workflow.json から、�
 - 決まりごとは [AGENTS.md](AGENTS.md)（AI が作業するときも人が作業するときも、最初に読む）
 - 作業は Issue（作業票）ごとにブランチを作り、PR で入れる
 - テストの見本と期待値は [tests/fixtures/README.md](tests/fixtures/README.md)
+
+## テストの実行
+初回だけ `npm install` と `npx playwright install chromium` を実行し、その後は `npm test` で解析・画面テストがまとめて動きます（Node 20 以上）。
