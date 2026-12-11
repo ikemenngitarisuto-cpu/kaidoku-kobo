@@ -314,7 +314,7 @@ test('T46 -Shortcut -LinkDir で 解読工房.lnk ができ、中身が仕様ど
     const d = readShortcutDump(lnk);
     const expectedTarget = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32\\WindowsPowerShell\\v1.0\\powershell.exe');
     assert.ok(eqPath(d.TargetPath, expectedTarget), `対象が違います: ${d.TargetPath}`);
-    assert.equal(d.Arguments, `-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${copy.launch}"`);
+    assert.equal(d.Arguments, `-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${fs.realpathSync.native(copy.launch)}"`);
     assert.ok(eqPath(d.WorkingDirectory, copy.appDir), `作業フォルダが違います: ${d.WorkingDirectory}`);
     assert.ok(d.IconLocation.endsWith(',0'), `アイコンに ,0 がありません: ${d.IconLocation}`);
     assert.ok(eqPath(d.IconLocation.slice(0, -2), path.join(copy.appDir, '解読工房.ico')), `アイコンが違います: ${d.IconLocation}`);
