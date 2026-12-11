@@ -7,8 +7,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/parse.test.mjs && playwright test --config tests/playwright.config.mjs",
+    "test": "node --test tests/parse.test.mjs tests/launcher/launcher.test.mjs && playwright test --config tests/playwright.config.mjs",
     "test:parse": "node --test tests/parse.test.mjs",
+    "test:launcher": "node --test tests/launcher/launcher.test.mjs",
     "test:ui": "playwright test --config tests/playwright.config.mjs"
   },
   "devDependencies": {
