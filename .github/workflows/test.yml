@@ -24,3 +24,8 @@ jobs:
         run: npx playwright install chromium
       - name: Run tests
         run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Python tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
