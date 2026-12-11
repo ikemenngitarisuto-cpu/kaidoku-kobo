@@ -83,6 +83,14 @@ try {
     }
     $url = ConvertTo-FileUrl $html
     if ($Shortcut) {
+        try {
+            $culture = [System.Globalization.CultureInfo]::GetCultureInfo('ja-JP')
+            [System.Threading.Thread]::CurrentThread.CurrentCulture = $culture
+            [System.Threading.Thread]::CurrentThread.CurrentUICulture = $culture
+            Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class K { [DllImport("kernel32.dll")] public static extern bool SetThreadLocale(uint lcid); }' -ErrorAction SilentlyContinue
+            [void][K]::SetThreadLocale(0x0411)
+        } catch {
+        }
         $dir = $LinkDir
         if (-not $dir) { $dir = [Environment]::GetFolderPath('Desktop') }
         $lnk = Join-Path $dir '解読工房.lnk'
