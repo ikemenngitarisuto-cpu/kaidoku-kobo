@@ -1,4 +1,4 @@
-// 起動役（launcher/launch.ps1 と2つの .bat）のテスト T40〜T52（Issue #3）。
+// 起動役（launcher/launch.ps1 と2つの .bat）のテスト T40〜T55（Issue #3・#8）。
 // Windows 標準の powershell.exe（5.1）で launch.ps1 を実際に動かして確かめる。
 // 実行: node --test tests/launcher/launcher.test.mjs （npm test からも呼ばれる）
 import { spawnSync } from 'node:child_process';
@@ -24,7 +24,19 @@ function runPsCommand(script, env) {
     { encoding: 'buffer', timeout: 60000, env: { ...process.env, ...env } });
 }
 
-const asAsciiLines = (buf) => buf.toString('ascii').split(/\r\n|\n/).map((s) => s.trim()).filter(Boolean);
+// URL 出力は表示できる文字（0x20〜0x7E）と CR・LF だけでできているはず。
+// buf.toString('ascii') は各バイトの上位ビットを落とすため、文字に直す前にバイト列のまま確かめる（T42・T44・T55）。
+function assertAsciiBytes(buf, label = '出力') {
+  for (let i = 0; i < buf.length; i++) {
+    const b = buf[i];
+    const ok = (b >= 0x20 && b <= 0x7e) || b === 0x0d || b === 0x0a;
+    assert.ok(ok, `${label} の ${i} バイト目に 0x20〜0x7E・CR・LF 以外のバイトがあります: 0x${b.toString(16).toUpperCase().padStart(2, '0')}`);
+  }
+}
+const asAsciiLines = (buf) => {
+  assertAsciiBytes(buf);
+  return buf.toString('latin1').split(/\r\n|\n/).map((s) => s.trim()).filter(Boolean);
+};
 const asCp932 = (buf) => new TextDecoder('shift_jis').decode(buf);
 // プロセスの標準出力は実行環境のコンソール文字コードで出る（実機は CP932、CI は UTF-8）。
 // UTF-8 として読めて置換文字が無ければ UTF-8、だめなら CP932 とみなす(.bat 読解専用の asCp932 とは別)。
@@ -60,9 +72,9 @@ function urlToWinPath(url) {
 }
 
 // 一式（launcher/launch.ps1 と必要なら本体）を「テスト 用/解読工房」へ写す
-function makeCopy({ withHtml = true } = {}) {
+function makeCopy({ withHtml = true, subdir = 'テスト 用' } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kaidoku-launcher-'));
-  const appDir = path.join(tmp, 'テスト 用', '解読工房');
+  const appDir = path.join(tmp, subdir, '解読工房');
   fs.mkdirSync(path.join(appDir, 'launcher'), { recursive: true });
   fs.copyFileSync(launchPath, path.join(appDir, 'launcher', 'launch.ps1'));
   if (withHtml) {
@@ -100,7 +112,7 @@ const APP_TITLE = '解読工房';
 
 function snapshotBrowserWindows() {
   // Get-Process では同一プロセスの窓が1つしか見えないため、全トップレベル窓を列挙する。
-  const script = `Add-Type -TypeDefinition 'using System; using System.Collections.Generic; using System.Diagnostics; using System.Runtime.InteropServices; using System.Text; public static class W { public delegate bool CB(IntPtr h, IntPtr l); [DllImport("user32.dll")] public static extern bool EnumWindows(CB cb, IntPtr l); [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n); [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h); public static List<string> List() { var r = new List<string>(); EnumWindows((h, l) => { if (IsWindowVisible(h)) { uint p; GetWindowThreadProcessId(h, out p); string n = "?"; try { n = Process.GetProcessById((int)p).ProcessName; } catch {} var sb = new StringBuilder(512); GetWindowText(h, sb, 512); r.Add(p + "|" + h.ToInt64() + "|" + n + "|" + sb.ToString()); } return true; }, IntPtr.Zero); return r; } }'; [W]::List()`;
+  const script = `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Add-Type -TypeDefinition 'using System; using System.Collections.Generic; using System.Diagnostics; using System.Runtime.InteropServices; using System.Text; public static class W { public delegate bool CB(IntPtr h, IntPtr l); [DllImport("user32.dll")] public static extern bool EnumWindows(CB cb, IntPtr l); [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n); [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h); public static List<string> List() { var r = new List<string>(); EnumWindows((h, l) => { if (IsWindowVisible(h)) { uint p; GetWindowThreadProcessId(h, out p); string n = "?"; try { n = Process.GetProcessById((int)p).ProcessName; } catch {} var sb = new StringBuilder(512); GetWindowText(h, sb, 512); r.Add(p + "|" + h.ToInt64() + "|" + n + "|" + sb.ToString()); } return true; }, IntPtr.Zero); return r; } }'; [W]::List()`;
   const r = spawnSync(PS, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script],
     { encoding: 'buffer', timeout: 60000 });
   if (r.status !== 0) return [];
@@ -287,17 +299,21 @@ function parseLnk(buf) {
 }
 
 function readShortcutDump(lnk) {
-  const scrcomScript = '$sh = New-Object -ComObject WScript.Shell; $sc = $sh.CreateShortcut($env:TEST_LNK_PATH); '
-    + '$o = [pscustomobject]@{TargetPath=$sc.TargetPath; Arguments=$sc.Arguments; WorkingDirectory=$sc.WorkingDirectory; '
-    + 'IconLocation=$sc.IconLocation; WindowStyle=$sc.WindowStyle; Description=$sc.Description}; $o | ConvertTo-Json -Compress';
-  const r1 = runPsCommand(scrcomScript, { TEST_LNK_PATH: lnk });
-  assert.equal(r1.status, 0, `ショートカット読み取り失敗: ${decodeStdout(r1.stderr ?? Buffer.alloc(0))}`);
-  const scrcomDump = JSON.parse(decodeStdout(r1.stdout));
-  console.log(`T46 scrcom読み取り: ${JSON.stringify(scrcomDump)}`);
+  return parseLnk(fs.readFileSync(lnk));
+}
 
-  const dump = parseLnk(fs.readFileSync(lnk));
-  console.log(`T46 バイナリ読み取り: ${JSON.stringify(dump)}`);
-  return dump;
+// .lnk の中身が仕様どおりかを確かめる（T46・T47・T53・T54 共通）
+function assertLnkContents(lnk, copy) {
+  const d = readShortcutDump(lnk);
+  const expectedTarget = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32\\WindowsPowerShell\\v1.0\\powershell.exe');
+  assert.ok(eqPath(d.TargetPath, expectedTarget), `対象が違います: ${d.TargetPath}`);
+  assert.equal(d.Arguments, `-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${fs.realpathSync.native(copy.launch)}"`);
+  assert.ok(eqPath(d.WorkingDirectory, copy.appDir), `作業フォルダが違います: ${d.WorkingDirectory}`);
+  assert.ok(d.IconLocation.endsWith(',0'), `アイコンに ,0 がありません: ${d.IconLocation}`);
+  assert.ok(eqPath(d.IconLocation.slice(0, -2), path.join(copy.appDir, '解読工房.ico')), `アイコンが違います: ${d.IconLocation}`);
+  assert.equal(d.WindowStyle, 7);
+  assert.equal(d.Description, '解読工房');
+  return d;
 }
 
 test('T46 -Shortcut -LinkDir で 解読工房.lnk ができ、中身が仕様どおり', () => {
@@ -311,15 +327,7 @@ test('T46 -Shortcut -LinkDir で 解読工房.lnk ができ、中身が仕様ど
     const lnk = path.join(linkDir, '解読工房.lnk');
     assert.ok(fs.existsSync(lnk), '解読工房.lnk ができていません');
 
-    const d = readShortcutDump(lnk);
-    const expectedTarget = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32\\WindowsPowerShell\\v1.0\\powershell.exe');
-    assert.ok(eqPath(d.TargetPath, expectedTarget), `対象が違います: ${d.TargetPath}`);
-    assert.equal(d.Arguments, `-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${fs.realpathSync.native(copy.launch)}"`);
-    assert.ok(eqPath(d.WorkingDirectory, copy.appDir), `作業フォルダが違います: ${d.WorkingDirectory}`);
-    assert.ok(d.IconLocation.endsWith(',0'), `アイコンに ,0 がありません: ${d.IconLocation}`);
-    assert.ok(eqPath(d.IconLocation.slice(0, -2), path.join(copy.appDir, '解読工房.ico')), `アイコンが違います: ${d.IconLocation}`);
-    assert.equal(d.WindowStyle, 7);
-    assert.equal(d.Description, '解読工房');
+    assertLnkContents(lnk, copy);
   } finally {
     copy.cleanup();
   }
@@ -330,12 +338,17 @@ test('T47 T46 をもう一度動かしても、ショートカットは1つの�
   try {
     const linkDir = path.join(copy.tmp, 'links');
     fs.mkdirSync(linkDir);
+    const lnk = path.join(linkDir, '解読工房.lnk');
     const r47a = runShortcut(copy, linkDir);
     assert.equal(r47a.status, 0, `1回目 status=${r47a.status} stdout=${decodeStdout(r47a.stdout)} stderr=${decodeStdout(r47a.stderr ?? Buffer.alloc(0))}`);
+    assert.ok(fs.existsSync(lnk), '1回目で 解読工房.lnk ができていません');
+    // 中身の違うダミーで上書きする（「前からあれば何もしない」実装だとダミーのまま残る）
+    fs.writeFileSync(lnk, Buffer.from('dummy-not-a-lnk', 'latin1'));
     const r47b = runShortcut(copy, linkDir);
     assert.equal(r47b.status, 0, `2回目 status=${r47b.status} stdout=${decodeStdout(r47b.stdout)} stderr=${decodeStdout(r47b.stderr ?? Buffer.alloc(0))}`);
     const lnks = fs.readdirSync(linkDir).filter((n) => n.toLowerCase().endsWith('.lnk'));
     assert.deepEqual(lnks, ['解読工房.lnk']);
+    assertLnkContents(lnk, copy);
   } finally {
     copy.cleanup();
   }
@@ -389,4 +402,51 @@ test('T52 解読工房を起動.bat を動かすと終了コード0で、T49 と
     assert.equal(r.status, 0, `status=${r.status} err=${r.error ?? ''} stdout=${decodeStdout(r.stdout)} stderr=${decodeStdout(r.stderr ?? Buffer.alloc(0))}`);
   });
   console.log(`T52 signal: ${found52.signal}`);
+});
+
+test('T53 32bit PowerShell でも -Shortcut でショートカットが作れる', (t) => {
+  const ps32 = path.join(process.env.SystemRoot || 'C:\\Windows', 'SysWOW64\\WindowsPowerShell\\v1.0\\powershell.exe');
+  if (!fs.existsSync(ps32)) {
+    t.skip(`32bit PowerShell がありません: ${ps32}`);
+    return;
+  }
+  const copy = makeCopy();
+  try {
+    const linkDir = path.join(copy.tmp, 'links');
+    fs.mkdirSync(linkDir);
+    const r = spawnSync(ps32, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', copy.launch, '-Shortcut', '-LinkDir', linkDir, '-PrintUrl'],
+      { encoding: 'buffer', timeout: 60000 });
+    assert.equal(r.status, 0, `32bit PowerShell 失敗: status=${r.status} err=${r.error ?? ''} stdout=${decodeStdout(r.stdout)} stderr=${decodeStdout(r.stderr ?? Buffer.alloc(0))}`);
+    const lnk = path.join(linkDir, '解読工房.lnk');
+    assert.ok(fs.existsSync(lnk), '解読工房.lnk ができていません');
+    assertLnkContents(lnk, copy);
+  } finally {
+    copy.cleanup();
+  }
+});
+
+test('T54 角括弧とスペースを含むフォルダに写しても -PrintUrl と -Shortcut が通る', () => {
+  const copy = makeCopy({ subdir: '角括弧 [1]' });
+  try {
+    const url = printUrlOf(copy.launch);
+    assertUrlShape(url);
+    const decoded = urlToWinPath(url);
+    const expected = path.join(copy.appDir, '解読工房.html');
+    assert.ok(eqPath(decoded, expected), `復元パス=${decoded} 期待=${expected} URL=${url}`);
+    const linkDir = path.join(copy.tmp, 'links');
+    fs.mkdirSync(linkDir);
+    const r = runShortcut(copy, linkDir);
+    assert.equal(r.status, 0, `status=${r.status} err=${r.error ?? ''} stdout=${decodeStdout(r.stdout)} stderr=${decodeStdout(r.stderr ?? Buffer.alloc(0))}`);
+    const lnk = path.join(linkDir, '解読工房.lnk');
+    assert.ok(fs.existsSync(lnk), '解読工房.lnk ができていません');
+    assertLnkContents(lnk, copy);
+  } finally {
+    copy.cleanup();
+  }
+});
+
+test('T55 バイト検査：0x80 以上のバイトを含む見本は失敗し、英数字だけの見本は通る', () => {
+  assert.doesNotThrow(() => assertAsciiBytes(Buffer.from('abcXYZ012-._~/:%', 'latin1')));
+  const bad = Buffer.concat([Buffer.from('abc', 'latin1'), Buffer.from('解', 'utf8')]);
+  assert.throws(() => assertAsciiBytes(bad), /3 バイト目.*0xE8/);
 });
